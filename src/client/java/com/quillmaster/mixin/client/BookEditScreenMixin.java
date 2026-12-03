@@ -1,4 +1,4 @@
-package com.quillmaster.mixin;
+package com.quillmaster.mixin.client;
 
 import com.quillmaster.util.TextImporter;
 import net.minecraft.client.Minecraft;
