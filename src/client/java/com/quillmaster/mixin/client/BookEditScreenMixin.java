@@ -248,9 +248,10 @@ public abstract class BookEditScreenMixin extends Screen {
             mc.gui.getChat().addMessage(
                 Component.literal("✔ Книга сохранена в: quillmaster_books/" + fileName).withStyle(ChatFormatting.GREEN)
             );
-        } catch (Exception e) {
+                } catch (Exception e) {
             mc.gui.getChat().addMessage(
                 Component.literal("✖ Ошибка при сохранении книги в .txt").withStyle(ChatFormatting.RED)
             );
         }
     }
+}
