@@ -147,7 +147,7 @@ public abstract class BookEditScreenMixin extends Screen {
         updateStats();
     }
 
-    @Unique
+        @Unique
     private void updateStats() {
         if (this.statsLabel == null || this.pages == null || this.pages.isEmpty()) return;
         if (this.currentPage >= 0 && this.currentPage < this.pages.size()) {
@@ -156,11 +156,13 @@ public abstract class BookEditScreenMixin extends Screen {
             int totalChars = this.pages.stream().mapToInt(String::length).sum();
             int maxBookChars = 100 * 1024;
 
+            ChatFormatting textColor = pageChars > 240 ? ChatFormatting.RED : ChatFormatting.WHITE;
             String stats = String.format("Стр: %d/%d | Симв: %d/256 | Всего: %d/%d",
-    this.currentPage + 1, this.pages.size(), pageChars, totalChars, maxBookChars);
+                this.currentPage + 1, this.pages.size(), pageChars, totalChars, maxBookChars);
             this.statsLabel.setMessage(Component.literal(stats).withStyle(textColor));
         }
     }
+
 
     @Unique
     private void saveSnapshot() {
