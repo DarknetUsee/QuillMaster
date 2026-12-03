@@ -226,10 +226,10 @@ public abstract class BookEditScreenMixin extends Screen {
         }
     }
 
-    @Unique
+       @Unique
     private void exportToTxt() {
+        Minecraft mc = Minecraft.getInstance();
         try {
-            Minecraft mc = Minecraft.getInstance();
             Path exportDir = mc.gameDirectory.toPath().resolve("quillmaster_books");
             Files.createDirectories(exportDir);
 
@@ -245,20 +245,12 @@ public abstract class BookEditScreenMixin extends Screen {
 
             Files.writeString(outFile, sb.toString(), StandardCharsets.UTF_8);
 
-            if (mc.player != null) {
-                mc.player.displayClientMessage(
-                    Component.literal("✔ Книга сохранена в: quillmaster_books/" + fileName).withStyle(ChatFormatting.GREEN),
-                    false
-                );
-            }
+            mc.gui.getChat().addMessage(
+                Component.literal("✔ Книга сохранена в: quillmaster_books/" + fileName).withStyle(ChatFormatting.GREEN)
+            );
         } catch (Exception e) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) {
-                mc.player.displayClientMessage(
-                    Component.literal("✖ Ошибка при сохранении книги в .txt").withStyle(ChatFormatting.RED),
-                    false
-                );
-            }
+            mc.gui.getChat().addMessage(
+                Component.literal("✖ Ошибка при сохранении книги в .txt").withStyle(ChatFormatting.RED)
+            );
         }
     }
-}
