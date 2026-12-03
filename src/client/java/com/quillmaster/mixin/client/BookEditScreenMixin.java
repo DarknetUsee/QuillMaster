@@ -51,7 +51,7 @@ public abstract class BookEditScreenMixin extends Screen {
 
         // --- 0. СЧЁТЧИК СИМВОЛОВ (Сверху по центру через стандартный виджет) ---
         this.statsLabel = new StringWidget(
-            (this.width - 240) / 2, 10, 240, 14,
+            (this.width - 240) / 2, 2, 240, 14,
             Component.empty(), this.font
         );
         this.addRenderableWidget(this.statsLabel);
@@ -149,7 +149,7 @@ public abstract class BookEditScreenMixin extends Screen {
             int totalChars = this.pages.stream().mapToInt(String::length).sum();
             int maxBookChars = 100 * 1024;
 
-            ChatFormatting textColor = pageChars > 240 ? ChatFormatting.RED : ChatFormatting.GRAY;
+            ChatFormatting textColor = pageChars > 240 ? ChatFormatting.RED : ChatFormatting.WHITE;
             String stats = String.format("Стр: %d/256 симв. | Всего: %d/%d", pageChars, totalChars, maxBookChars);
             this.statsLabel.setMessage(Component.literal(stats).withStyle(textColor));
         }
