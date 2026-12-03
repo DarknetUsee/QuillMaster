@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.quillmaster.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BookEditScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
