@@ -55,10 +55,11 @@ public abstract class BookEditScreenMixin extends Screen {
         int startY = 32;
 
         // --- 0. СЧЁТЧИК СИМВОЛОВ И СТРАНИЦ (Под кнопками Sign / Done над хотбаром) ---
-        this.statsLabel = new StringWidget(
-            (this.width - 260) / 2, 224, 260, 12,
+               this.statsLabel = new StringWidget(
+            (this.width - 200) / 2, 224, 200, 12,
             Component.empty(), this.font
         );
+
         this.addRenderableWidget(this.statsLabel);
         updateStats();
 
@@ -117,9 +118,10 @@ public abstract class BookEditScreenMixin extends Screen {
         }
 
         // --- 5. КНОПКИ ИМПОРТА И ЭКСПОРТА ---
-        this.addRenderableWidget(Button.builder(Component.literal("📋 Вставить текст"), btn -> importFromClipboard())
-            .bounds(rightPanelX, startY + 95, 95, 20)
+                this.addRenderableWidget(Button.builder(Component.literal("💾 Сохранить в .txt"), btn -> exportToTxt())
+            .bounds(rightPanelX, startY + 118, 105, 20)
             .build());
+
 
         this.addRenderableWidget(Button.builder(Component.literal("💾 Сохранить в .txt"), btn -> exportToTxt())
             .bounds(rightPanelX, startY + 118, 95, 20)
