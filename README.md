@@ -1,2 +1,9 @@
 # QuillMaster
-⚠️ СДЕЛАНО С ПОМОЩЬЮ ИИ! Автор не разбирается в коде - мод выложен «как есть», исправляйте и дорабатывайте сами (PR приветствуются). / ⚠️ MADE WITH AI! Author isn't a coder — provided "AS IS", fix &amp; improve it yourself (PRs welcome). Fabric 26.3 Book &amp; Quill mod (palette, glyphs, text import, undo, counter).
+
+## Setup
+
+For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+
+## License
+
+This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
