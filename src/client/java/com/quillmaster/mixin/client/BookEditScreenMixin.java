@@ -117,15 +117,15 @@ public abstract class BookEditScreenMixin extends Screen {
                 .build());
         }
 
-        // --- 5. КНОПКИ ИМПОРТА И ЭКСПОРТА ---
-                this.addRenderableWidget(Button.builder(Component.literal("💾 Сохранить в .txt"), btn -> exportToTxt())
-            .bounds(rightPanelX, startY + 118, 105, 20)
+                // --- 5. КНОПКИ ИМПОРТА И ЭКСПОРТА ---
+        this.addRenderableWidget(Button.builder(Component.literal("📋 Вставить текст"), btn -> importFromClipboard())
+            .bounds(rightPanelX, startY + 95, 110, 20)
             .build());
-
 
         this.addRenderableWidget(Button.builder(Component.literal("💾 Сохранить в .txt"), btn -> exportToTxt())
-            .bounds(rightPanelX, startY + 118, 95, 20)
+            .bounds(rightPanelX, startY + 118, 110, 20)
             .build());
+
     }
     @Inject(method = "updateButtonVisibility", at = @At("TAIL"))
     private void onUpdateButtons(CallbackInfo ci) {
