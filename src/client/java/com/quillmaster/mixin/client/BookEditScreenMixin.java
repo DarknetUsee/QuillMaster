@@ -19,6 +19,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -49,9 +54,9 @@ public abstract class BookEditScreenMixin extends Screen {
         int rightPanelX = (this.width / 2) + 80;
         int startY = 32;
 
-        // --- 0. СЧЁТЧИК СИМВОЛОВ (Сверху по центру через стандартный виджет) ---
+        // --- 0. СЧЁТЧИК СИМВОЛОВ ---
         this.statsLabel = new StringWidget(
-            (this.width - 240) / 2, 2, 240, 14,
+            (this.width - 240) / 2, 2, 240, 12,
             Component.empty(), this.font
         );
         this.addRenderableWidget(this.statsLabel);
@@ -110,19 +115,20 @@ public abstract class BookEditScreenMixin extends Screen {
                 .build());
         }
 
-        // --- 5. КНОПКА ИМПОРТА ---
+        // --- 5. КНОПКИ ИМПОРТА И ЭКСПОРТА ---
         this.addRenderableWidget(Button.builder(Component.literal("📋 Вставить текст"), btn -> importFromClipboard())
             .bounds(rightPanelX, startY + 95, 95, 20)
             .build());
-    }
 
-    // Обновление счётчика при перелистывании страниц
+        this.addRenderableWidget(Button.builder(Component.literal("💾 Сохранить в .txt"), btn -> exportToTxt())
+            .bounds(rightPanelX, startY + 118, 95, 20)
+            .build());
+    }
     @Inject(method = "updateButtonVisibility", at = @At("TAIL"))
     private void onUpdateButtons(CallbackInfo ci) {
         updateStats();
     }
 
-    // --- Перехват клавиш (через InputConstants вместо удалённого GLFW) ---
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void onKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
         if (event.key() == InputConstants.KEY_Z && event.hasControlDown()) {
@@ -217,6 +223,42 @@ public abstract class BookEditScreenMixin extends Screen {
             this.currentPage = 0;
             this.updateButtonVisibility();
             updateStats();
+        }
+    }
+
+    @Unique
+    private void exportToTxt() {
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            Path exportDir = mc.gameDirectory.toPath().resolve("quillmaster_books");
+            Files.createDirectories(exportDir);
+
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+            String fileName = "book_" + timestamp + ".txt";
+            Path outFile = exportDir.resolve(fileName);
+
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < this.pages.size(); i++) {
+                sb.append("=== Страница ").append(i + 1).append(" ===\n");
+                sb.append(this.pages.get(i)).append("\n\n");
+            }
+
+            Files.writeString(outFile, sb.toString(), StandardCharsets.UTF_8);
+
+            if (mc.player != null) {
+                mc.player.displayClientMessage(
+                    Component.literal("✔ Книга сохранена в: quillmaster_books/" + fileName).withStyle(ChatFormatting.GREEN),
+                    false
+                );
+            }
+        } catch (Exception e) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                mc.player.displayClientMessage(
+                    Component.literal("✖ Ошибка при сохранении книги в .txt").withStyle(ChatFormatting.RED),
+                    false
+                );
+            }
         }
     }
 }
