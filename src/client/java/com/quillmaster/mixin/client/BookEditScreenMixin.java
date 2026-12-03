@@ -1,15 +1,15 @@
 package com.quillmaster.mixin.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.quillmaster.util.TextImporter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,6 +34,7 @@ public abstract class BookEditScreenMixin extends Screen {
 
     @Unique private final Deque<BookSnapshot> undoHistory = new ArrayDeque<>();
     @Unique private static final int MAX_HISTORY = 30;
+    @Unique private StringWidget statsLabel;
 
     @Unique
     private record BookSnapshot(List<String> pages, int pageIndex) {}
@@ -47,6 +48,14 @@ public abstract class BookEditScreenMixin extends Screen {
         int leftPanelX = (this.width / 2) - 155;
         int rightPanelX = (this.width / 2) + 80;
         int startY = 32;
+
+        // --- 0. СЧЁТЧИК СИМВОЛОВ (Сверху по центру через стандартный виджет) ---
+        this.statsLabel = new StringWidget(
+            (this.width - 240) / 2, 10, 240, 14,
+            Component.empty(), this.font
+        );
+        this.addRenderableWidget(this.statsLabel);
+        updateStats();
 
         // --- 1. ПАЛИТРА ВСЕХ 16 ЦВЕТОВ (Сетка 4x4) ---
         ChatFormatting[] colors = {
@@ -107,33 +116,42 @@ public abstract class BookEditScreenMixin extends Screen {
             .build());
     }
 
-    // --- Отрисовка счётчика символов ---
-    @Inject(method = "render", at = @At("TAIL"))
-    private void onRender(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    // Обновление счётчика при перелистывании страниц
+    @Inject(method = "updateButtonVisibility", at = @At("TAIL"))
+    private void onUpdateButtons(CallbackInfo ci) {
+        updateStats();
+    }
+
+    // --- Перехват клавиш (через InputConstants вместо удалённого GLFW) ---
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+    private void onKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if (event.key() == InputConstants.KEY_Z && event.hasControlDown()) {
+            performUndo();
+            cir.setReturnValue(true);
+            return;
+        }
+        if (event.key() == InputConstants.KEY_BACKSPACE || event.key() == InputConstants.KEY_DELETE) {
+            saveSnapshot();
+        }
+    }
+
+    @Inject(method = "keyPressed", at = @At("TAIL"))
+    private void afterKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        updateStats();
+    }
+
+    @Unique
+    private void updateStats() {
+        if (this.statsLabel == null || this.pages == null || this.pages.isEmpty()) return;
         if (this.currentPage >= 0 && this.currentPage < this.pages.size()) {
             String currentText = this.pages.get(this.currentPage);
             int pageChars = currentText.length();
             int totalChars = this.pages.stream().mapToInt(String::length).sum();
             int maxBookChars = 100 * 1024;
 
-            int color = pageChars > 240 ? 0xFFFF5555 : 0xFFAAAAAA;
-
+            ChatFormatting textColor = pageChars > 240 ? ChatFormatting.RED : ChatFormatting.GRAY;
             String stats = String.format("Стр: %d/256 симв. | Всего: %d/%d", pageChars, totalChars, maxBookChars);
-            int textWidth = this.font.width(stats);
-            graphics.drawString(this.font, stats, (this.width - textWidth) / 2, 12, color, true);
-        }
-    }
-
-    // --- Перехват клавиш ---
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void onKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (event.key() == GLFW.GLFW_KEY_Z && event.hasControlDown()) {
-            performUndo();
-            cir.setReturnValue(true);
-            return;
-        }
-        if (event.key() == GLFW.GLFW_KEY_BACKSPACE || event.key() == GLFW.GLFW_KEY_DELETE) {
-            saveSnapshot();
+            this.statsLabel.setMessage(Component.literal(stats).withStyle(textColor));
         }
     }
 
@@ -156,6 +174,7 @@ public abstract class BookEditScreenMixin extends Screen {
             this.pages.addAll(snapshot.pages());
             this.currentPage = Math.min(snapshot.pageIndex(), Math.max(0, this.pages.size() - 1));
             this.updateButtonVisibility();
+            updateStats();
         }
     }
 
@@ -164,6 +183,7 @@ public abstract class BookEditScreenMixin extends Screen {
         if (this.currentPage >= 0 && this.currentPage < this.pages.size() && !this.pages.get(this.currentPage).isEmpty()) {
             saveSnapshot();
             this.pages.set(this.currentPage, "");
+            updateStats();
         }
     }
 
@@ -174,6 +194,7 @@ public abstract class BookEditScreenMixin extends Screen {
             if (current.length() + textToInsert.length() <= 1024) {
                 saveSnapshot();
                 this.pages.set(this.currentPage, current + textToInsert);
+                updateStats();
             }
         }
     }
@@ -195,6 +216,7 @@ public abstract class BookEditScreenMixin extends Screen {
             }
             this.currentPage = 0;
             this.updateButtonVisibility();
+            updateStats();
         }
     }
 }
