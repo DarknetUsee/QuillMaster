@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "quillmaster",
+  "version": "${version}",
+  "name": "QuillMaster",
+  "description": "Combines Scribble, Stendhal, and TextImport features for Minecraft 26.3.",
+  "authors": ["You"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.quillmaster.QuillMasterClient"]
+  },
+  "mixins": ["quillmaster.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
