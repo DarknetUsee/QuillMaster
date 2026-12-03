@@ -50,17 +50,18 @@ public abstract class BookEditScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
-        int leftPanelX = (this.width / 2) - 155;
-        int rightPanelX = (this.width / 2) + 80;
+        int leftPanelX = (this.width / 2) - 168;
+        int rightPanelX = (this.width / 2) + 92;
         int startY = 32;
 
-        // --- 0. СЧЁТЧИК СИМВОЛОВ ---
+        // --- 0. СЧЁТЧИК СИМВОЛОВ И СТРАНИЦ (Под кнопками Sign / Done над хотбаром) ---
         this.statsLabel = new StringWidget(
-            (this.width - 240) / 2, 2, 240, 12,
+            (this.width - 260) / 2, 224, 260, 12,
             Component.empty(), this.font
         );
         this.addRenderableWidget(this.statsLabel);
         updateStats();
+
 
         // --- 1. ПАЛИТРА ВСЕХ 16 ЦВЕТОВ (Сетка 4x4) ---
         ChatFormatting[] colors = {
@@ -155,8 +156,8 @@ public abstract class BookEditScreenMixin extends Screen {
             int totalChars = this.pages.stream().mapToInt(String::length).sum();
             int maxBookChars = 100 * 1024;
 
-            ChatFormatting textColor = pageChars > 240 ? ChatFormatting.RED : ChatFormatting.WHITE;
-            String stats = String.format("Стр: %d/256 симв. | Всего: %d/%d", pageChars, totalChars, maxBookChars);
+            String stats = String.format("Стр: %d/%d | Симв: %d/256 | Всего: %d/%d",
+    this.currentPage + 1, this.pages.size(), pageChars, totalChars, maxBookChars);
             this.statsLabel.setMessage(Component.literal(stats).withStyle(textColor));
         }
     }
