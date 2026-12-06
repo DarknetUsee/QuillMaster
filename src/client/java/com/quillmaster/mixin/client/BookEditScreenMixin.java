@@ -158,7 +158,7 @@ public abstract class BookEditScreenMixin extends Screen {
             int totalChars = this.pages.stream().mapToInt(String::length).sum();
             int maxBookChars = 100 * 266;
 
-            ChatFormatting textColor = pageChars > 240 ? ChatFormatting.RED : ChatFormatting.WHITE;
+            ChatFormatting textColor = pageChars > 248 ? ChatFormatting.RED : ChatFormatting.WHITE;
             String stats = String.format("Стр: %d/%d | Симв: %d/266 | Всего: %d/%d",
                 this.currentPage + 1, this.pages.size(), pageChars, totalChars, maxBookChars);
             this.statsLabel.setMessage(Component.literal(stats).withStyle(textColor));
